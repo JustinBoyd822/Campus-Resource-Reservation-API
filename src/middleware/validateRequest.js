@@ -1,3 +1,5 @@
+const httpError = require('../utils/httpError');
+
 // Checks that every required field is present and not empty.
 // Returns 400 with a short message like: { "error": "start_time is required" }
 module.exports = (requiredFields) => {
@@ -11,7 +13,7 @@ module.exports = (requiredFields) => {
         (typeof value === 'string' && value.trim() === '');
 
       if (isMissing) {
-        return res.status(400).json({ error: `${field} is required` });
+        return next(httpError(400, `${field} is required`));
       }
     }
     next();
