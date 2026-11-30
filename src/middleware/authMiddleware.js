@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const httpError = require('../utils/httpError');
 
 // Verifies the JWT sent in the "Authorization: Bearer <token>" header.
 // On success, the decoded payload (user_id, email, role) is attached to req.user.
@@ -6,20 +7,20 @@ module.exports = (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
-    return res.status(401).json({ error: 'Missing authorization header' });
+    return next(httpError(401, 'Missing authorization header'));
   }
 
   const [scheme, token] = authHeader.split(' ');
 
   if (scheme !== 'Bearer' || !token) {
-    return res.status(401).json({ error: 'Authorization header must be: Bearer <token>' });
+    return next(httpError(401, 'Authorization header must be: Bearer <token>'));
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-    next();
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
   } catch (err) {
-    return res.status(401).json({ error: 'Invalid token' });
+    return next(httpError(401, 'Invalid token'));
   }
+
+  next();
 };
