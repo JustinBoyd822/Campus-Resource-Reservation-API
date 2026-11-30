@@ -51,20 +51,19 @@ npm install
 ```
 PORT=3000
 JWT_SECRET=your_long_random_secret_here
+DB_PASSWORD=your_mysql_password
 ```
-`JWT_SECRET` is required. The server will not start without it. `PORT` is optional and defaults to 3000. The `.env` file is ignored by Git, so your secret is never pushed.
+`JWT_SECRET` is required. The server will not start without it. `PORT` is optional and defaults to 3000. Set `DB_PASSWORD` to your MySQL password. `DB_HOST`, `DB_USER`, and `DB_NAME` are optional and default to `localhost`, `root`, and `campus_reservation`. The `.env` file is ignored by Git, so your secrets are never pushed.
 
-4. Set your MySQL password in `src/db.js`.
+4. Set up the database (see below).
 
-5. Set up the database (see below).
-
-6. Start the server:
+5. Start the server:
 ```
 npm start
 ```
 To restart automatically when files change, use `npm run dev` instead.
 
-7. Test that it works by opening this in your browser or Postman:
+6. Test that it works by opening this in your browser or Postman:
 ```
 http://localhost:3000/health
 ```
@@ -127,22 +126,39 @@ All other routes (`/health`, `/auth/*`, `GET /api/resources`, `GET /api/reservat
 
 ## Project Structure
 - `src/server.js` - server entry point
-- `src/app.js` - Express app and route setup
+- `src/app.js` - Express app, global middleware, and route setup
 - `src/db.js` - MySQL connection pool
-- `src/routes` - `auth.js`, `users.js`, `resources.js`, `reservations.js`
-- `src/middleware` - `validateRequest.js`, `errorHandler.js`, `authMiddleware.js`, `roleMiddleware.js`
-- `src/controllers` - request handling logic
-- `src/models` - database models
-- `src/config` - configuration
+- `src/routes` - maps each URL to its middleware chain and controller
+- `src/controllers` - request handling and business rules
+- `src/models` - all SQL queries
+- `src/middleware` - logging, authentication, roles, validation, and error handling
+- `src/utils` - shared helpers (`httpError.js`, `password.js`)
 - `database/` - MySQL schema and migrations
 - `docs/` - design and testing documentation
+
+## Refinement and Optimization
+
+### What was cleaned up or improved
+- **Organization:** Route files only connect URLs to middleware and controllers. Request handling moved to `src/controllers`. Unused placeholder files were removed.
+- **Less duplication:** Registration and admin user creation share one `createUser` query and one `hashPassword` helper. Repeated `try/catch` blocks were removed because Express 5 passes errors from async handlers to the error handler.
+- **Database:** All SQL lives in `src/models`. List queries name their columns instead of using `SELECT *`. Single-user and availability lookups return `null` when nothing matches, and list queries return an empty array.
+- **Configuration:** Database settings are read from `.env`. `package-lock.json` was updated so `npm ci` works.
+
+### Middleware flow
+The global order is: request logger, JSON parser, routes, 404 handler, error handler. Protected routes run authentication, role check (admin routes), required fields, any format rules, then the controller. Unauthorized requests are rejected before field validation, and invalid input is rejected before password hashing or database work. All errors go to `errorHandler.js`. No global middleware needed to be removed.
+
+### Performance improvement
+Creating a reservation used separate queries to check that the resource exists and to check for overlapping times. `checkAvailability` does both in one query, so a successful booking takes 2 database queries instead of 3.
+
+### Why it matters
+URLs and access rules are in routes, business rules in controllers, SQL in models, and input rules in validators. A shared query or rule only needs to be fixed once, and shorter handlers are easier to read and review.
 
 ## Current Project Status
 **Module 1 (complete):** Express server foundation
 - Node.js project initialized with Express installed and configured
 - Server starts without errors and listens on a defined port
 - Working health route (`/health`) for testing
-- Folder structure set up for routes, controllers, models, middleware, and config
+- Folder structure set up for routes, controllers, models, and middleware
 
 **Module 2 (complete):** Database schema design
 - MySQL schema for users, resources, and reservations
@@ -167,3 +183,6 @@ All other routes (`/health`, `/auth/*`, `GET /api/resources`, `GET /api/reservat
 - Reservation creation requires login; resource creation and user management require admin
 - Database migration in `database/milestone5_auth.sql`
 - Testing notes in `docs/milestone5_testing.md`
+
+**Module 7 (complete):** Refinement and optimization
+- Code split into routes, controllers, models, middleware, and utilities
