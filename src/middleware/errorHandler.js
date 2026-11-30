@@ -1,6 +1,6 @@
-
 // Centralized error handler. Registered in app.js after all routes.
-// Any route that calls next(err) ends up here.
+// Every error response comes from here: anything passed to next(err), plus
+// errors thrown in async route handlers (Express 5 forwards those itself).
 //
 // - Logs the error on the server (console) so it can be debugged.
 // - Sends the same JSON shape every time: { "error": "<message>" }.
@@ -26,11 +26,4 @@ module.exports = (err, req, res, next) => {
   let message;
   if (status >= 500) {
     message = 'Internal server error';
-  } else if (err.type === 'entity.parse.failed') {
-    message = 'Request body contains invalid JSON';
-  } else {
-    message = err.message || 'Bad request';
-  }
-
-  res.status(status).json({ error: message });
-};
+  } else if (err.type === 'entity.parse
