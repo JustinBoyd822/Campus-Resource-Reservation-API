@@ -26,4 +26,11 @@ module.exports = (err, req, res, next) => {
   let message;
   if (status >= 500) {
     message = 'Internal server error';
-  } else if (err.type === 'entity.parse
+  } else if (err.type === 'entity.parse.failed') {
+    message = 'Request body contains invalid JSON';
+  } else {
+    message = err.message || 'Bad request';
+  }
+
+  res.status(status).json({ error: message });
+};
