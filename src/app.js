@@ -9,6 +9,7 @@ const reservationsRoutes = require('./routes/reservations');
 // Middleware
 const requestLogger = require('./middleware/requestLogger');
 const errorHandler = require('./middleware/errorHandler');
+const httpError = require('./utils/httpError');
 
 const app = express();
 
@@ -31,9 +32,7 @@ app.use('/api/reservations', reservationsRoutes);
 
 // 5. Unknown routes: forward a 404 to the error handler
 app.use((req, res, next) => {
-  const err = new Error('Route not found');
-  err.status = 404;
-  next(err);
+  next(httpError(404, 'Route not found'));
 });
 
 // 6. Error handler (must come last, after all the routes)
