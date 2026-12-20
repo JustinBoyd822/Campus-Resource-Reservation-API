@@ -1,4 +1,4 @@
-Milestone 8: Final Integration Check and Hardening
+# Milestone 8: Final Integration Check and Hardening
 
 Environment: Ubuntu 24.04, Node.js v22, MySQL 8.0.46. The database was built from scratch with the two scripts in the README (`milestone2_schema.sql`, then `milestone5_auth.sql`), and the server was started with `npm start`. Every route was called with curl-style requests from a script, once with valid input and then with invalid input, with and without a token, and with tokens for each role.
 
