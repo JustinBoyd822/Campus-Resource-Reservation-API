@@ -104,7 +104,7 @@ Everything correct          ->  Database connected. Server running on port 3000
 
 ## 6. Dependencies
 
-`npm audit` reported 4 production vulnerabilities in transitive packages (`body-parser`, `proxy-addr`, `qs`, `semver`). `npm audit fix` updated them inside their allowed version ranges (lockfile only) and `npm audit --omit=dev` now reports 0. Two moderate advisories remain in `nodemon`'s own dependency chain (development only); the available fix would downgrade nodemon, so it was left alone. The 76 checks were re-run after the update.
+`npm audit` reported 4 production vulnerabilities in transitive packages (`body-parser`, `proxy-addr`, `qs`, `semver`). `npm audit fix` updated them inside their allowed version ranges (lockfile only) and `npm audit --omit=dev` now reports 0. Two moderate advisories remain in `nodemon`'s own dependency chain (development only); the available fix would downgrade nodemon, so it was left alone. The 76 checks were re-run after the final update.
 
 ## 7. Known limitations (not changed)
 
